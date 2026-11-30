@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The dashboard strategy updates itself.** The strategy file is now served so that the browser asks Home Assistant on every page load whether it has changed, and gets the new file right after an update of the integration (until now a browser could keep showing an old version for hours or days). The resource URL needs no `?v=…`; existing resource entries keep working.
+
 ## 1.6.2 — 2026-11-24
 
 - **Diagnostics without distances.** The diagnostics download no longer contains distances: the state of the map markers (their distance from the home zone), distance sensors and every distance field are redacted, like the coordinates already were. The points they lead to are public, so a handful of distances was enough to work out where they were measured from. If you posted a diagnostics file publicly, consider removing it.

@@ -7,17 +7,18 @@ resource is deliberately left to the user: an integration must not write
 into the Lovelace storage, which belongs to the user's dashboard
 configuration. The README documents the one-time registration.
 
-The directory is served with cache_headers=False, so a browser picks up an
-updated file after a reload without a version query string on the URL.
+The file is served with "Cache-Control: no-cache" (see static_files.py):
+the browser asks on every page load whether it has changed, so an updated
+file arrives on its own, without a version query string on the URL.
 """
 from __future__ import annotations
 
 from pathlib import Path
 
-from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
+from .static_files import async_serve_files
 
 FRONTEND_URL_BASE = f"/{DOMAIN}_files"
 STRATEGY_FILENAME = "swiss-shared-mobility-dashboard.js"
@@ -39,9 +40,7 @@ async def async_serve_frontend(hass: HomeAssistant) -> None:
     frontend_dir = Path(__file__).parent / "frontend"
     registered = False
     try:
-        await hass.http.async_register_static_paths(
-            [StaticPathConfig(FRONTEND_URL_BASE, str(frontend_dir), cache_headers=False)]
-        )
+        await async_serve_files(hass, FRONTEND_URL_BASE, frontend_dir)
         registered = True
     finally:
         if not registered:
