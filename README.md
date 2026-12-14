@@ -3,7 +3,7 @@
 ![Swiss Shared Mobility](docs/readme_header.png)
 
 [![marketplace_badge](https://img.shields.io/badge/Marketplace-Default-41BDF5.svg)](https://hacs.xyz/docs/marketplace/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/prusuino/ha_swiss_shared_mobility/blob/main/LICENSE)
 [![Release](https://img.shields.io/github/v/release/prusuino/ha_swiss_shared_mobility)](https://github.com/prusuino/ha_swiss_shared_mobility/releases)
 [![Validate](https://github.com/prusuino/ha_swiss_shared_mobility/actions/workflows/validate.yml/badge.svg)](https://github.com/prusuino/ha_swiss_shared_mobility/actions/workflows/validate.yml)
 [![Tests](https://github.com/prusuino/ha_swiss_shared_mobility/actions/workflows/tests.yml/badge.svg)](https://github.com/prusuino/ha_swiss_shared_mobility/actions/workflows/tests.yml)
@@ -219,7 +219,7 @@ The integration declares **Bronze** on the [Home Assistant integration quality s
 
 ## Data source & license
 
-This integration reads live data from the official sharedmobility.ch REST API (SFOE). Citing the source is required whenever this data is displayed — see [NOTICE.md](NOTICE.md). Every entity sets Home Assistant's `attribution` attribute accordingly.
+This integration reads live data from the official sharedmobility.ch REST API (SFOE). Citing the source is required whenever this data is displayed — see [NOTICE.md](https://github.com/prusuino/ha_swiss_shared_mobility/blob/main/NOTICE.md). Every entity sets Home Assistant's `attribution` attribute accordingly.
 
 ## Disclaimer
 
@@ -227,7 +227,7 @@ This integration is provided **as-is, without any warranty**. Data is retrieved 
 
 ## License
 
-Source code: MIT — see [LICENSE](LICENSE). Shared-mobility data: see [NOTICE.md](NOTICE.md) for the required attribution.
+Source code: MIT — see [LICENSE](https://github.com/prusuino/ha_swiss_shared_mobility/blob/main/LICENSE). Shared-mobility data: see [NOTICE.md](https://github.com/prusuino/ha_swiss_shared_mobility/blob/main/NOTICE.md) for the required attribution.
 
 ## Related integrations
 
