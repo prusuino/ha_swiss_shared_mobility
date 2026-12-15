@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.4 — 2026-12-15
+
+- **README rewritten.** Short highlights at the top, the features as chapters of their own before the installation, then automations and troubleshooting. All links are full links, so they also work where the README is shown outside GitHub.
+- Nothing changes in how the integration works.
+
 ## 1.6.3 — 2026-11-30
 
 - **The dashboard strategy updates itself.** The strategy file is now served so that the browser asks Home Assistant on every page load whether it has changed, and gets the new file right after an update of the integration (until now a browser could keep showing an old version for hours or days). The resource URL needs no `?v=…`; existing resource entries keep working.
