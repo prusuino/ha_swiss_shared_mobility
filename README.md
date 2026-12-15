@@ -16,13 +16,19 @@ A Home Assistant custom integration that shows shared bikes, e-bikes, e-scooters
 
 ## Highlights
 
-- **Around 45 sharing systems in one place**: bikes, e-bikes, cargo bikes, e-scooters, mopeds and cars from sharedmobility.ch, the official API of the SFOE — no account or key.
-- **What is around me**: an area gives the number of available vehicles per type and the distance to the nearest one; optionally the 50 nearest vehicles as map markers.
-- **Or one station**: a favorite station of a station-based system as its own entry.
-- **Built for the automation editor**: triggers (vehicle count crossed a threshold, nearest vehicle crossed a distance) and conditions (vehicles are available, nearest vehicle is within) — no templates needed.
-- **A dashboard without building one**: the bundled strategy brings Map, Areas and Stations views.
-- **Light on the public API**: polled every 2 minutes by default; sensors go unavailable instead of showing stale data, and a repair notice tells you when the source stays silent.
-- **Set up in a minute**: place a circle on the map and tick the vehicle types; German, English, French and Italian, with entity ids that are English in every language; diagnostics download with your coordinates redacted.
+- **Around 45 sharing systems in one place**: bikes, e-bikes, cargo bikes, e-scooters, mopeds and cars from sharedmobility.ch
+- **Area**: the available vehicles per type within a radius, and the distance to the nearest one
+- **Station**: a favorite station of a station-based system with its vehicle count
+- **Map markers**: optionally the 50 nearest vehicles on any Map card
+- **Triggers and conditions**: vehicle count crossed a threshold, nearest vehicle within a distance
+- **Dashboard strategy**: Map, Areas and Stations views without building a card
+- **Light on the public API**: polled every 2 minutes by default, adjustable from 1 to 10 minutes
+
+![Example dashboard for an area around Zurich main station with the vehicle counts per type, a station, the vehicles per provider and the map markers](docs/dashboard.png)
+
+[![Open in Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=prusuino&repository=ha_swiss_shared_mobility&category=integration)
+
+No account or key is needed. Setup is a circle on the map and a tick per vehicle type; names are in German, English, French and Italian, with entity ids that are English in every language.
 
 ## Background
 
@@ -32,8 +38,6 @@ sharedmobility.ch combines the live data of the Swiss shared-mobility providers 
 - **Station** — one favorite station of a station-based system, e.g. your regular Mobility car-sharing location or bike-sharing dock. Repeatable as well.
 
 ## What it provides
-
-![Example dashboard for an area around Zurich main station with the vehicle counts per type, a station, the vehicles per provider and the map markers](docs/dashboard.png)
 
 ### Area
 
@@ -55,39 +59,57 @@ A station-based offer (e.g. a car-sharing location with three cars) counts with 
 | `sensor.shared_mobility_<station>_available` | Number of vehicles available at the station, named after the vehicle type (e.g. "Bern Bahnhof (Mobility) Cars"; "Vehicles" if the station holds several types). Attributes: provider, vehicle types, `by_category` (count per type), address (if published), whether the station is renting/returning. Unavailable while the provider does not report the station. |
 | `sensor.shared_mobility_<station>_<type>_available` | Only for stations holding several vehicle types whose provider reports each vehicle: one count per type. Types are learned while the station has vehicles, so a sensor can appear later. Some providers (e.g. Velospot) only publish which types a station accepts — those stations get the single "Vehicles" sensor. |
 
-## Installation
+## Automations
 
-### Home Assistant Marketplace (recommended)
+On Home Assistant 2026.10 or newer the integration adds its own entries to the automation editor's trigger list, on 2026.11 or newer also to the condition list. They target the integration's own sensors (pick an entity, an entry's device or an area); the usual *for* duration and behaviour options apply.
 
-1. Open **Settings → Marketplace** (Home Assistant 2026.11 or newer; on older versions open **HACS**), search for **"Swiss Shared Mobility"** and download it — or use the button, which opens the integration directly in your Marketplace:
+| Trigger | Fires when |
+|---|---|
+| **Vehicle count crossed a threshold** | the number of available vehicles of an area or a station (all vehicles or one category) crosses the threshold you set |
+| **Nearest vehicle crossed a distance** | the distance to the nearest vehicle of an area crosses the distance you set (metres) |
 
-   [![Open in Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=prusuino&repository=ha_swiss_shared_mobility&category=integration)
+| Condition | Passes while |
+|---|---|
+| **Vehicles are available** | at least the **minimum number** of vehicles is available |
+| **Nearest vehicle is within** | the nearest vehicle is within the **distance** in metres |
 
-2. Restart Home Assistant.
+```yaml
+triggers:
+  - trigger: swiss_shared_mobility.vehicle_count_crossed_threshold
+    target:
+      entity_id: sensor.shared_mobility_zurich_hb_e_bike_available
+    options:
+      threshold:
+        type: above
+        value:
+          number: 0
+conditions:
+  - condition: swiss_shared_mobility.nearest_vehicle_within
+    target:
+      entity_id: sensor.shared_mobility_zurich_hb_nearest
+    options:
+      metres: 300
+```
 
-The integration is listed in the Marketplace default catalog (formerly the HACS default store), so no custom repository is needed.
+**Tell me when a vehicle comes within 200 m, as long as at least two are in the area** (the trigger on the distance sensor, the condition on the count):
 
-### Manual
-
-1. Copy the `custom_components/swiss_shared_mobility` folder into your Home Assistant `config/custom_components/` directory.
-2. Restart Home Assistant.
-
-## Setup
-
-1. Go to **Settings → Devices & Services → Add Integration** and search for **"Swiss Shared Mobility"**.
-2. Choose:
-   - **Area around a location**: give it a name, place the circle on the map (it starts at your home location; radius 100–2000 m), tick the vehicle types and set the update interval (default 2 min).
-   - **Favorite station**: search the station by name (e.g. "Bern Bahnhof"), then pick it from the list. Only station-based systems have stations; free-floating vehicles are covered by an area.
-3. Later changes via **Configure** on the integration entry:
-
-| Option | Default | Description |
-|---|---|---|
-| Vehicle types | as chosen at setup | Area only: which types count, one sensor each. A deselected type's sensor is removed. |
-| Providers | all | Area only: count vehicles of the selected providers; the list shows the providers seen in the area. |
-| Update interval | 2 min | 1–10 minutes (area and station). |
-| Show on map | off | Area only: the 50 nearest vehicles as `geo_location` markers. |
-
-**Changing an entry later.** Open the entry's menu (⋮) under **Settings → Devices & Services** and choose **Reconfigure**: an area takes a new name, location, radius, categories or interval, a station entry runs the station search again. The entry keeps its id and the other options; entities keep their ids where the selection stays.
+```yaml
+triggers:
+  - trigger: swiss_shared_mobility.nearest_vehicle_crossed_distance
+    target:
+      entity_id: sensor.shared_mobility_zurich_hb_nearest
+    options:
+      threshold:
+        type: below
+        value:
+          number: 200
+conditions:
+  - condition: swiss_shared_mobility.vehicles_available
+    target:
+      entity_id: sensor.shared_mobility_zurich_hb_available
+    options:
+      level: 2
+```
 
 ## Dashboard
 
@@ -167,42 +189,57 @@ That view is regenerated like the full dashboard is, so new config entries still
 
 > **Take control** (⋮ menu) turns a strategy dashboard into a static one you can edit card by card — but it is one-way: the dashboard stops following your config entries from then on. Prefer the two approaches above.
 
-## Automations
+## Installation
 
-On Home Assistant 2026.10 or newer the integration adds its own entries to the automation editor's trigger list, on 2026.11 or newer also to the condition list. They target the integration's own sensors (pick an entity, an entry's device or an area); the usual *for* duration and behaviour options apply.
+### Home Assistant Marketplace (recommended)
 
-| Trigger | Fires when |
-|---|---|
-| **Vehicle count crossed a threshold** | the number of available vehicles of an area or a station (all vehicles or one category) crosses the threshold you set |
-| **Nearest vehicle crossed a distance** | the distance to the nearest vehicle of an area crosses the distance you set (metres) |
+1. Open **Settings → Marketplace** (Home Assistant 2026.11 or newer; on older versions open **HACS**), search for **"Swiss Shared Mobility"** and download it — or use the button, which opens the integration directly in your Marketplace:
 
-| Condition | Passes while |
-|---|---|
-| **Vehicles are available** | at least the **minimum number** of vehicles is available |
-| **Nearest vehicle is within** | the nearest vehicle is within the **distance** in metres |
+   [![Open in Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=prusuino&repository=ha_swiss_shared_mobility&category=integration)
 
-```yaml
-triggers:
-  - trigger: swiss_shared_mobility.vehicle_count_crossed_threshold
-    target:
-      entity_id: sensor.shared_mobility_zurich_hb_e_bike_available
-    options:
-      threshold:
-        type: above
-        value:
-          number: 0
-conditions:
-  - condition: swiss_shared_mobility.nearest_vehicle_within
-    target:
-      entity_id: sensor.shared_mobility_zurich_hb_nearest
-    options:
-      metres: 300
-```
+2. Restart Home Assistant.
+
+The integration is listed in the Marketplace default catalog (formerly the HACS default store), so no custom repository is needed.
+
+### Manual
+
+1. Copy the `custom_components/swiss_shared_mobility` folder into your Home Assistant `config/custom_components/` directory.
+2. Restart Home Assistant.
+
+## Setup
+
+1. Go to **Settings → Devices & Services → Add Integration** and search for **"Swiss Shared Mobility"**.
+2. Choose:
+   - **Area around a location**: give it a name, place the circle on the map (it starts at your home location; radius 100–2000 m), tick the vehicle types and set the update interval (default 2 min).
+   - **Favorite station**: search the station by name (e.g. "Bern Bahnhof"), then pick it from the list. Only station-based systems have stations; free-floating vehicles are covered by an area.
+3. Later changes via **Configure** on the integration entry:
+
+| Option | Default | Description |
+|---|---|---|
+| Vehicle types | as chosen at setup | Area only: which types count, one sensor each. A deselected type's sensor is removed. |
+| Providers | all | Area only: count vehicles of the selected providers; the list shows the providers seen in the area. |
+| Update interval | 2 min | 1–10 minutes (area and station). |
+| Show on map | off | Area only: the 50 nearest vehicles as `geo_location` markers. |
+
+**Changing an entry later.** Open the entry's menu (⋮) under **Settings → Devices & Services** and choose **Reconfigure**: an area takes a new name, location, radius, categories or interval, a station entry runs the station search again. The entry keeps its id and the other options; entities keep their ids where the selection stays.
 
 ## Removal
 
 1. **Settings → Devices & services → Swiss Shared Mobility**, open the entry's menu (⋮) and choose **Delete**; repeat for every area and station. The entities, their history, the map markers and the device go with the entry.
-2. Remove the integration itself in the **Marketplace** (or HACS; it was added as a custom repository), then restart Home Assistant. With a manual installation, delete `custom_components/swiss_shared_mobility` instead.
+2. Remove the integration itself in the **Marketplace** (or HACS), then restart Home Assistant. With a manual installation, delete `custom_components/swiss_shared_mobility` instead.
+
+## Troubleshooting
+
+- **There are no markers on the map.** *Show on map* is off by default; switch it on in the area's **Configure** dialog (see [Setup](https://github.com/prusuino/ha_swiss_shared_mobility#setup)). Only the 50 nearest available vehicles get a marker, and the markers are withdrawn while sharedmobility.ch does not answer.
+- **The strategy dashboard has no Map view.** The view is only there while an area has *show on map* enabled and vehicles are reported (see [Using the strategy](https://github.com/prusuino/ha_swiss_shared_mobility#using-the-strategy)).
+- **The strategy is not offered under + Add dashboard, or there is no Resources entry.** The strategy file has to be registered as a dashboard resource once, and *Resources* is only shown with **Advanced mode** enabled in your user profile (see [Adding the strategy as a resource](https://github.com/prusuino/ha_swiss_shared_mobility#adding-the-strategy-as-a-resource)).
+- **A provider I expect is missing.** Some providers report their vehicles only with the generic type "Other"; tick **Other** under the vehicle types in the **Configure** dialog, and check that the provider is not left out under **Providers** (see [Setup](https://github.com/prusuino/ha_swiss_shared_mobility#setup)).
+- **The station search finds nothing.** Only station-based systems have stations; try a shorter or different name. Free-floating vehicles are covered by an area (see [Setup](https://github.com/prusuino/ha_swiss_shared_mobility#setup)).
+- **A station has only one "Vehicles" sensor.** Its provider publishes only which types the station accepts, not each vehicle. Where each vehicle is reported, the types are learned while the station has vehicles, so a sensor can appear later (see [Station](https://github.com/prusuino/ha_swiss_shared_mobility#station)).
+- **A station sensor stays "unavailable".** The provider does not report the station. After about an hour a notice appears under **Settings → Repairs**; pick another station with **Reconfigure** in the entry's menu, or delete the entry (see [Notes](https://github.com/prusuino/ha_swiss_shared_mobility#notes)).
+- **Everything is "unavailable".** sharedmobility.ch cannot be reached; the sensors do not show stale data. They recover on their own, and after three failed refreshes in a row a notice appears under **Settings → Repairs** (see [Notes](https://github.com/prusuino/ha_swiss_shared_mobility#notes)).
+- **The integration's triggers or conditions are not in the automation editor.** The triggers need Home Assistant 2026.10 or newer, the conditions 2026.11 or newer (see [Automations](https://github.com/prusuino/ha_swiss_shared_mobility#automations)).
+- **Something else.** Switch on debug logging on the integration's page (**Enable debug logging**), reproduce the problem, switch it off again and attach the log and the entry's **Download diagnostics** file (coordinates are redacted, see [Notes](https://github.com/prusuino/ha_swiss_shared_mobility#notes)) to an [issue](https://github.com/prusuino/ha_swiss_shared_mobility/issues).
 
 ## Quality scale
 
