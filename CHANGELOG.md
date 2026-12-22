@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.5 — 2026-12-22
+
+- **Fixed: the sensors per vehicle type at a station showed 0 although vehicles were there**, when the provider did not say how they split. They are unknown in that case.
+- **Fixed: `by_provider` also counted vehicles of types you did not select.**
+- **Areas with more than 1500 offers were cut off without a word.** The new attribute `truncated` of the area total and a log entry now say so; a smaller radius gives complete numbers.
+- The diagnostics download no longer contains station names and addresses.
+
 ## 1.6.4 — 2026-12-15
 
 - **README rewritten.** Short highlights at the top, the features as chapters of their own before the installation, then automations and troubleshooting. All links are full links, so they also work where the README is shown outside GitHub.

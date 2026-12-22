@@ -3,9 +3,10 @@ Download diagnostics): what the entry is configured with, what the
 coordinators last fetched and the current state of the entry's entities, so
 an issue report can carry the facts instead of a description of them.
 
-Coordinates, distances, credentials and the entry's title, unique id and
-name are redacted; of the last error only the type is kept, its text can repeat a
-request URL. Entity ids and names stay readable and can contain a place name.
+Coordinates, distances, addresses, station names, credentials and the entry's
+title, unique id and name are redacted; of the last error only the type is
+kept, its text can repeat a request URL. Entity ids and entity names stay
+readable and can contain a place name.
 Long lists and texts are cut, the counts are kept.
 """
 from __future__ import annotations
@@ -21,7 +22,7 @@ from homeassistant.helpers import entity_registry as er
 from .const import DOMAIN  # noqa: F401 - keeps the module's domain visible to readers
 
 REDACTED = "**REDACTED**"
-TO_REDACT = {"address", "lat", "latitude", "lon", "longitude"}
+TO_REDACT = {"address", "lat", "latitude", "lon", "longitude", "station", "station_address", "station_name"}
 MAX_ITEMS = 25
 MAX_TEXT = 300
 
@@ -29,7 +30,8 @@ MAX_TEXT = 300
 def _secret(key: Any) -> bool:
     """A key in TO_REDACT, or any distance: the points the distances lead to
     (car parks, stations, epicentres) are public, so a handful of them is
-    enough to work out the place they were measured from."""
+    enough to work out the place they were measured from. The names and
+    addresses of the stations around a place give it away just the same."""
     key = str(key).lower()
     return key in TO_REDACT or "distance" in key
 

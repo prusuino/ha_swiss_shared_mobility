@@ -96,6 +96,8 @@ class AreaTotalSensor(_Base):
             "by_category": data.by_category,
             "by_provider": data.by_provider,
             "stations": sum(1 for o in data.offers if o.pickup_type == "station_based"),
+            # True when the radius holds more offers than one refresh reads.
+            "truncated": data.truncated,
         }
 
 
@@ -217,6 +219,8 @@ class StationCategorySensor(_Base):
     @property
     def native_value(self) -> int | None:
         offer = self.coordinator.data
-        if offer is None:
+        if offer is None or (offer.count > 0 and not offer.by_category):
+            # Vehicles are there, but this time the feed does not say how they
+            # split: unknown, not 0.
             return None
         return offer.by_category.get(self._category, 0)

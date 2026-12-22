@@ -24,6 +24,8 @@ from .const import (
     DEFAULT_CATEGORIES,
     DEFAULT_SCAN_INTERVAL_MIN,
     DOMAIN,
+    MAX_PAGES,
+    PAGE_SIZE,
     STATION_TOLERANCE_M,
 )
 
@@ -49,6 +51,8 @@ class AreaData:
     total: int = 0
     # Everything in the radius before filtering (for the provider choice).
     all_offers: list[Offer] = field(default_factory=list)
+    # The radius holds more offers than one refresh reads: the counts are too low.
+    truncated: bool = False
 
 
 def summarize(offers: list[Offer], categories: list[str], providers: list[str]) -> AreaData:
@@ -72,14 +76,15 @@ def summarize(offers: list[Offer], categories: list[str], providers: list[str]) 
             # Known split: only the selected types count.
             for category in matching:
                 data.by_category[category] += offer.by_category.get(category, 0)
-            data.total += sum(offer.by_category.get(c, 0) for c in matching)
+            amount = sum(offer.by_category.get(c, 0) for c in matching)
         else:
             # Unknown split: the station counts towards each type it offers.
             for category in matching:
                 data.by_category[category] += offer.count
-            data.total += offer.count
+            amount = offer.count
+        data.total += amount
         name = offer.provider_name or offer.provider_id
-        total_by_provider[name] = total_by_provider.get(name, 0) + offer.count
+        total_by_provider[name] = total_by_provider.get(name, 0) + amount
     data.by_provider = dict(sorted(total_by_provider.items(), key=lambda kv: -kv[1]))
     return data
 
@@ -98,6 +103,7 @@ class AreaCoordinator(DataUpdateCoordinator[AreaData]):
         )
         self.client = SharedMobilityClient(async_get_clientsession(hass))
         self.issues = IssueReporter(hass, entry.entry_id)
+        self._truncated = False
 
     @property
     def categories(self) -> list[str]:
@@ -113,7 +119,17 @@ class AreaCoordinator(DataUpdateCoordinator[AreaData]):
             self.issues.failure("unreachable", {"host": "sharedmobility.ch"})
             raise UpdateFailed(str(err)) from err
         self.issues.clear("unreachable")
-        return summarize(offers, self.categories, list(entry_value(entry, CONF_PROVIDERS, [])))
+        data = summarize(offers, self.categories, list(entry_value(entry, CONF_PROVIDERS, [])))
+        data.truncated = self.client.truncated is True
+        if data.truncated and not self._truncated:
+            _LOGGER.warning(
+                "The radius of %s m holds more offers than one refresh reads (%s); the counts are too low and the "
+                "nearest vehicle may be missing. A smaller radius gives complete numbers",
+                entry.data[CONF_RADIUS],
+                MAX_PAGES * PAGE_SIZE,
+            )
+        self._truncated = data.truncated
+        return data
 
 
 class StationCoordinator(DataUpdateCoordinator[Offer | None]):

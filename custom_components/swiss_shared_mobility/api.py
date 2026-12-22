@@ -148,6 +148,9 @@ class SharedMobilityClient:
 
     def __init__(self, session: aiohttp.ClientSession) -> None:
         self._session = session
+        # True when the last area search ended at the page limit, not at the
+        # last offer: there are more offers than it returned.
+        self.truncated = False
 
     async def _get(self, path: str, params: dict[str, Any]) -> list[dict[str, Any]]:
         try:
@@ -202,6 +205,7 @@ class SharedMobilityClient:
                     done = True
                     break
             page += len(batch)
+        self.truncated = not done
         offers.sort(key=lambda o: o.distance_m)
         return offers
 

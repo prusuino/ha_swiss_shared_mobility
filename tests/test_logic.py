@@ -57,5 +57,8 @@ def test_summary_counts_each_vehicle_once():
     assert data.by_category == {"bike": 2 + 5, "e_bike": 1 + 5, "e_scooter": 1}  # unknown split counts towards each type
     assert data.by_provider == {"PubliBike": 8, "Lime": 1}
     assert len(data.offers) == 3 and len(data.all_offers) == 5
+    # Only the vehicles of the selected types count, for the provider as for the total.
+    bikes = summarize(offers[:1], ["bike"], [])
+    assert (bikes.total, bikes.by_provider) == (2, {"PubliBike": 2})
     only_lime = summarize(offers, ["e_scooter", "bike"], ["lime"])
     assert only_lime.total == 1 and only_lime.by_provider == {"Lime": 1}
