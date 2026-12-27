@@ -1,0 +1,234 @@
+[
+ {
+  "geometry": {
+   "x": 8.541361,
+   "y": 47.377396,
+   "spatialReference": {
+    "wkid": 4326
+   }
+  },
+  "attributes": {
+   "provider_id": "dott_zurich",
+   "provider_name": "Dott zurich",
+   "provider_timezone": "Europe/Zurich",
+   "provider_apps_ios_store_uri": "https://apps.apple.com/app/id1440301673",
+   "provider_apps_android_store_uri": "https://play.google.com/store/apps/details?id=com.ridedott.rider",
+   "id": "dott_zurich:0c06e2b1-0334-479c-87ad-834d88e27c67",
+   "available": true,
+   "pickup_type": "free_floating",
+   "vehicle_type": [
+    "E-Scooter"
+   ],
+   "vehicle_status_disabled": false,
+   "vehicle_status_reserved": false
+  },
+  "featureId": "dott_zurich:0c06e2b1-0334-479c-87ad-834d88e27c67",
+  "id": "dott_zurich:0c06e2b1-0334-479c-87ad-834d88e27c67",
+  "layerBodId": "ch.bfe.sharedmobility",
+  "layerName": "Shared Mobility Angebote"
+ },
+ {
+  "geometry": {
+   "x": 8.54397,
+   "y": 47.378895,
+   "spatialReference": {
+    "wkid": 4326
+   }
+  },
+  "attributes": {
+   "provider_id": "dott_zurich",
+   "provider_name": "Dott zurich",
+   "provider_timezone": "Europe/Zurich",
+   "provider_apps_ios_store_uri": "https://apps.apple.com/app/id1440301673",
+   "provider_apps_android_store_uri": "https://play.google.com/store/apps/details?id=com.ridedott.rider",
+   "id": "dott_zurich:5829cf6c-42ee-44e6-862c-0fbce5fb162a",
+   "available": true,
+   "pickup_type": "free_floating",
+   "vehicle_type": [
+    "E-Scooter"
+   ],
+   "vehicle_status_disabled": false,
+   "vehicle_status_reserved": false
+  },
+  "featureId": "dott_zurich:5829cf6c-42ee-44e6-862c-0fbce5fb162a",
+  "id": "dott_zurich:5829cf6c-42ee-44e6-862c-0fbce5fb162a",
+  "layerBodId": "ch.bfe.sharedmobility",
+  "layerName": "Shared Mobility Angebote"
+ },
+ {
+  "geometry": {
+   "x": 8.543244,
+   "y": 47.375362,
+   "spatialReference": {
+    "wkid": 4326
+   }
+  },
+  "attributes": {
+   "provider_id": "dott_zurich",
+   "provider_name": "Dott zurich",
+   "provider_timezone": "Europe/Zurich",
+   "provider_apps_ios_store_uri": "https://apps.apple.com/app/id1440301673",
+   "provider_apps_android_store_uri": "https://play.google.com/store/apps/details?id=com.ridedott.rider",
+   "id": "dott_zurich:4de5ed43-98da-4488-8780-e115b57a6f68",
+   "available": true,
+   "pickup_type": "station_based",
+   "station_name": "parking wm Zone (Parkzonen_Strassenrennen_RadWM24) TLJPH",
+   "station_status_installed": true,
+   "station_status_renting": true,
+   "station_status_returning": true,
+   "station_status_num_vehicle_available": 0,
+   "station_region_id": "dott_zurich:cc4049c8-ca09-4769-b3ca-eba4d7a1ddd4",
+   "vehicle_type": [
+    "E-Scooter"
+   ]
+  },
+  "featureId": "dott_zurich:4de5ed43-98da-4488-8780-e115b57a6f68",
+  "id": "dott_zurich:4de5ed43-98da-4488-8780-e115b57a6f68",
+  "layerBodId": "ch.bfe.sharedmobility",
+  "layerName": "Shared Mobility Angebote"
+ },
+ {
+  "geometry": {
+   "x": 8.538288,
+   "y": 47.37699,
+   "spatialReference": {
+    "wkid": 4326
+   }
+  },
+  "attributes": {
+   "provider_id": "bolt_zurich",
+   "provider_name": "Bolt",
+   "provider_timezone": "Europe/Tallinn",
+   "provider_apps_ios_store_uri": "itms-apps://itunes.apple.com/app/id675033630",
+   "provider_apps_android_store_uri": "https://play.google.com/store/apps/details?id=ee.mtakso.client",
+   "id": "bolt_zurich:5cb615eb-604e-4e1b-9084-a5b6a205a5e1",
+   "available": true,
+   "pickup_type": "free_floating",
+   "vehicle_type": [
+    "E-Scooter"
+   ],
+   "vehicle_status_disabled": false,
+   "vehicle_status_reserved": false
+  },
+  "featureId": "bolt_zurich:5cb615eb-604e-4e1b-9084-a5b6a205a5e1",
+  "id": "bolt_zurich:5cb615eb-604e-4e1b-9084-a5b6a205a5e1",
+  "layerBodId": "ch.bfe.sharedmobility",
+  "layerName": "Shared Mobility Angebote"
+ },
+ {
+  "geometry": {
+   "x": 8.53785,
+   "y": 47.37928,
+   "spatialReference": {
+    "wkid": 4326
+   }
+  },
+  "attributes": {
+   "provider_id": "bolt_zurich",
+   "provider_name": "Bolt",
+   "provider_timezone": "Europe/Tallinn",
+   "provider_apps_ios_store_uri": "itms-apps://itunes.apple.com/app/id675033630",
+   "provider_apps_android_store_uri": "https://play.google.com/store/apps/details?id=ee.mtakso.client",
+   "id": "bolt_zurich:ac5c6fdf-fdff-5c20-888a-6da08f220df4",
+   "available": true,
+   "pickup_type": "station_based",
+   "station_name": "Parking 2026 15",
+   "station_status_installed": true,
+   "station_status_renting": true,
+   "station_status_returning": true,
+   "station_status_num_vehicle_available": 0,
+   "station_region_id": "bolt_zurich:null"
+  },
+  "featureId": "bolt_zurich:ac5c6fdf-fdff-5c20-888a-6da08f220df4",
+  "id": "bolt_zurich:ac5c6fdf-fdff-5c20-888a-6da08f220df4",
+  "layerBodId": "ch.bfe.sharedmobility",
+  "layerName": "Shared Mobility Angebote"
+ },
+ {
+  "geometry": {
+   "x": 8.54407,
+   "y": 47.3797,
+   "spatialReference": {
+    "wkid": 4326
+   }
+  },
+  "attributes": {
+   "provider_id": "mobility",
+   "provider_name": "Mobility",
+   "provider_timezone": "CET",
+   "id": "mobility:79445",
+   "available": true,
+   "pickup_type": "station_based",
+   "station_name": "Zürich Haldenegg / Weinbergstrasse",
+   "station_status_installed": true,
+   "station_status_renting": true,
+   "station_status_returning": true,
+   "station_status_num_vehicle_available": 2,
+   "station_region_id": "mobility:null",
+   "vehicle_type": [
+    "Car",
+    "Car"
+   ]
+  },
+  "featureId": "mobility:79445",
+  "id": "mobility:79445",
+  "layerBodId": "ch.bfe.sharedmobility",
+  "layerName": "Shared Mobility Angebote"
+ },
+ {
+  "geometry": {
+   "x": 8.541254,
+   "y": 47.378986,
+   "spatialReference": {
+    "wkid": 4326
+   }
+  },
+  "attributes": {
+   "provider_id": "velospot",
+   "provider_name": "Velospot",
+   "provider_timezone": "Europe/Zurich",
+   "provider_apps_ios_store_uri": "https://apps.apple.com/app/publibike-velospot/id6739938966",
+   "provider_apps_android_store_uri": "https://play.google.com/store/apps/details?id=ch.publibike2.app",
+   "id": "velospot:b07f2b3a-5e36-4199-979c-00430ecc10c7",
+   "available": false,
+   "pickup_type": "free_floating",
+   "vehicle_type": [
+    "Bike"
+   ],
+   "vehicle_status_disabled": true,
+   "vehicle_status_reserved": false
+  },
+  "featureId": "velospot:b07f2b3a-5e36-4199-979c-00430ecc10c7",
+  "id": "velospot:b07f2b3a-5e36-4199-979c-00430ecc10c7",
+  "layerBodId": "ch.bfe.sharedmobility",
+  "layerName": "Shared Mobility Angebote"
+ },
+ {
+  "geometry": {
+   "x": 8.541254,
+   "y": 47.378986,
+   "spatialReference": {
+    "wkid": 4326
+   }
+  },
+  "attributes": {
+   "provider_id": "velospot",
+   "provider_name": "Velospot",
+   "provider_timezone": "Europe/Zurich",
+   "provider_apps_ios_store_uri": "https://apps.apple.com/app/publibike-velospot/id6739938966",
+   "provider_apps_android_store_uri": "https://play.google.com/store/apps/details?id=ch.publibike2.app",
+   "id": "velospot:1cea4161-765a-4116-a6f6-d4741b9f0ab5",
+   "available": true,
+   "pickup_type": "free_floating",
+   "vehicle_type": [
+    "Bike"
+   ],
+   "vehicle_status_disabled": false,
+   "vehicle_status_reserved": false
+  },
+  "featureId": "velospot:1cea4161-765a-4116-a6f6-d4741b9f0ab5",
+  "id": "velospot:1cea4161-765a-4116-a6f6-d4741b9f0ab5",
+  "layerBodId": "ch.bfe.sharedmobility",
+  "layerName": "Shared Mobility Angebote"
+ }
+]

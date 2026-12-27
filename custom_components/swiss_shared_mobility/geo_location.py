@@ -10,20 +10,24 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.geo_location import GeolocationEvent
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfLength
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .api import Offer
 from .const import ATTRIBUTION, CATEGORY_ICONS, CONF_SHOW_ON_MAP, GEO_SOURCE, MAX_MAP_MARKERS
-from .coordinator import AreaCoordinator, entry_value
+from .coordinator import AreaCoordinator, SharedMobilityConfigEntry, entry_value
+
+# Read-only markers fed by the entry's coordinator: nothing to limit.
+PARALLEL_UPDATES = 0
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
-    if not entry_value(entry, CONF_SHOW_ON_MAP, False):
+async def async_setup_entry(
+    hass: HomeAssistant, entry: SharedMobilityConfigEntry, async_add_entities: AddEntitiesCallback
+) -> None:
+    coordinator = entry.runtime_data
+    if not isinstance(coordinator, AreaCoordinator) or not entry_value(entry, CONF_SHOW_ON_MAP, False):
         return
-    coordinator: AreaCoordinator = entry.runtime_data
     markers: dict[str, OfferMarker] = {}
 
     @callback

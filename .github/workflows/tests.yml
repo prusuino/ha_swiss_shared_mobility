@@ -26,4 +26,4 @@ jobs:
         run: python -m pip install --upgrade pip pytest-homeassistant-custom-component "habluetooth<10"
 
       - name: Run the tests
-        run: python -m pytest -q
+        run: python -m pytest -q --cov=custom_components/swiss_shared_mobility --cov-branch --cov-report=term-missing:skip-covered --cov-fail-under=95

@@ -8,7 +8,7 @@
 [![Validate](https://github.com/prusuino/ha_swiss_shared_mobility/actions/workflows/validate.yml/badge.svg)](https://github.com/prusuino/ha_swiss_shared_mobility/actions/workflows/validate.yml)
 [![Tests](https://github.com/prusuino/ha_swiss_shared_mobility/actions/workflows/tests.yml/badge.svg)](https://github.com/prusuino/ha_swiss_shared_mobility/actions/workflows/tests.yml)
 [![Home Assistant](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprusuino%2Fha_swiss_shared_mobility%2Fmain%2Fhacs.json&query=%24.homeassistant&label=Home%20Assistant&suffix=%2B&color=41BDF5)](https://www.home-assistant.io/)
-[![Quality scale](https://img.shields.io/badge/Quality%20Scale-Bronze-cd7f32.svg)](https://developers.home-assistant.io/docs/core/integration-quality-scale/)
+[![Quality scale](https://img.shields.io/badge/Quality%20Scale-Platinum-e5e4e2.svg)](https://developers.home-assistant.io/docs/core/integration-quality-scale/)
 [![Downloads](https://img.shields.io/github/downloads/prusuino/ha_swiss_shared_mobility/total?label=Downloads&color=brightgreen)](https://github.com/prusuino/ha_swiss_shared_mobility/releases)
 <a href="https://www.buymeacoffee.com/prusuino"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="20"></a>
 
@@ -36,6 +36,13 @@ sharedmobility.ch combines the live data of the Swiss shared-mobility providers 
 
 - **Area** — everything available within a radius around a location, counted per vehicle type, plus the distance to the nearest vehicle. Repeatable — add the integration again for another place (home, office, station).
 - **Station** — one favorite station of a station-based system, e.g. your regular Mobility car-sharing location or bike-sharing dock. Repeatable as well.
+
+## Use cases
+
+- **Before you leave**: see at a glance whether an e-scooter or a bike stands nearby, and how far away it is.
+- **The last mile**: an area around the station you arrive at, with only the providers you have an account with.
+- **Your car-sharing location**: a station entry shows how many cars are there, and an automation tells you when one is back.
+- **A wall tablet**: the vehicles around your place on a map, next to the public-transport departures.
 
 ## What it provides
 
@@ -241,17 +248,28 @@ The integration is listed in the Marketplace default catalog (formerly the HACS 
 - **The integration's triggers or conditions are not in the automation editor.** The triggers need Home Assistant 2026.10 or newer, the conditions 2026.11 or newer (see [Automations](https://github.com/prusuino/ha_swiss_shared_mobility#automations)).
 - **Something else.** Switch on debug logging on the integration's page (**Enable debug logging**), reproduce the problem, switch it off again and attach the log and the entry's **Download diagnostics** file (coordinates are redacted, see [Notes](https://github.com/prusuino/ha_swiss_shared_mobility#notes)) to an [issue](https://github.com/prusuino/ha_swiss_shared_mobility/issues).
 
+## Data updates
+
+- Each entry asks sharedmobility.ch at its own interval: every 2 minutes by default, 1 to 10 minutes under **Configure**. The platform itself refreshes about every minute, and how fresh a vehicle's position is depends on its provider's own feed.
+- An area is read in pages of 50 offers, four at a time, up to 1500 offers or two minutes. A station is read with one small search around its own position.
+- While sharedmobility.ch does not answer, the sensors are unavailable and the map markers are withdrawn, instead of showing old data. Both return with the next successful refresh.
+
+## Known limitations
+
+- **Switzerland only**, and Liechtenstein, where a few providers report too.
+- **Only what sharedmobility.ch delivers**: where a vehicle or station is, its type, its provider and whether it is available. There is no battery level, no price and no reservation. Some providers report their vehicles only with the generic type "Other"; tick **Other** if a provider you expect is missing.
+- **Not every station says how its vehicles split by type.** In an area such a station counts towards each selected type it offers, so the sensors per type can add up to more than the total.
+- **Distances are straight lines** from the centre of the area, not walking distances.
+- **At most 1500 offers per area.** In the centre of a big city a large radius can hold more; the attribute `truncated` is then true and the counts are too low.
+- **At most 50 map markers per area**, the nearest ones. A marker of a free-floating vehicle comes and goes with it and has no history worth keeping.
+
 ## Quality scale
 
-The integration declares **Bronze** on the [Home Assistant integration quality scale](https://developers.home-assistant.io/docs/core/integration-quality-scale/): a config flow with tests, unique ids for every entity, brand images, installation and removal instructions, a connection check before an entry is created, no duplicate entries, runtime data on the config entry, and the other Bronze rules. The tier is self-assessed, as it is for every custom integration; the per-rule status, including what is still open for Silver and Gold, is in `custom_components/swiss_shared_mobility/quality_scale.yaml`.
+The integration declares **Platinum** on the [Home Assistant integration quality scale](https://developers.home-assistant.io/docs/core/integration-quality-scale/). Bronze: a config flow with tests, unique ids for every sensor, brand images, installation and removal instructions, a connection check before an entry is created, no duplicate entries, runtime data on the config entry. Silver on top of it: the sensors go unavailable and say so in the log while sharedmobility.ch cannot be reached, entries unload cleanly, every setup and Configure parameter is documented, parallel updates are declared, and the tests cover more than 95 % of the code (the test workflow fails below that). Gold on top of that: a device per entry, a diagnostics download, repair notices, a Reconfigure flow, sensor names and error messages from the translation files in German, English, French and Italian, the sensor icons in `icons.json` (a map marker keeps the icon of its vehicle type), and documentation of the data updates, use cases, examples, known limitations and troubleshooting. Platinum on top of that: no Python dependencies and Home Assistant's own web session for every request, and the whole code is typed and checked by mypy in strict mode on every push. The tier is self-assessed, as it is for every custom integration; the per-rule status is in `custom_components/swiss_shared_mobility/quality_scale.yaml`.
 
 ## Notes
 
 - **Repairs.** When sharedmobility.ch has not answered for three refreshes in a row, or a favorite station has not been reported for about an hour, a notice appears under **Settings → Repairs**; it disappears on its own when the data is back.
-- Only relevant for locations in Switzerland (and Liechtenstein, where a few providers report too).
-- Data freshness depends on each provider's own feed. sharedmobility.ch refreshes about every minute; the default polling of 2 minutes keeps the load on the public API low.
-- Some providers report their vehicles only with the generic type "Other" — tick **Other** if a provider you expect is missing.
-- If the API is unreachable, the sensors become unavailable instead of showing stale data.
 - **Download diagnostics** (entry menu under **Settings → Devices & services**) gives the entry's configuration, what the integration last fetched and the current state of its entities, with coordinates, distances, station names and addresses, credentials and the entry's title and unique id redacted. Entity ids and entity names stay readable and can contain a place or stop name, so look through the file before attaching it to a public issue.
 
 ## Data source & license

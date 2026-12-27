@@ -22,9 +22,15 @@ rules:
   docs-installation-instructions: done
   docs-removal-instructions: done
   entity-event-setup: done
-  entity-unique-id: done
-  has-entity-name: done
-  runtime-data: done
+  entity-unique-id:
+    status: done
+    comment: Every sensor has one (entry id and key). The map markers have none on purpose; they stand for passing vehicles, and each would leave a registry entry behind.
+  has-entity-name:
+    status: done
+    comment: Every sensor has has_entity_name and a translation key; the name is the device name followed by the entity name. Map markers have no device and keep their own name.
+  runtime-data:
+    status: done
+    comment: The entry's coordinator is entry.runtime_data, typed as SharedMobilityConfigEntry.
   test-before-configure: done
   test-before-setup: done
   unique-config-entry: done
@@ -39,11 +45,15 @@ rules:
   entity-unavailable: done
   integration-owner: done
   log-when-unavailable: done
-  parallel-updates: todo
+  parallel-updates:
+    status: done
+    comment: PARALLEL_UPDATES = 0 on both platforms; sensors and markers only read their coordinator.
   reauthentication-flow:
     status: exempt
     comment: The open data needs no credentials.
-  test-coverage: todo
+  test-coverage:
+    status: done
+    comment: Above 95 % of statements and branches; the test workflow fails below that.
 
   # Gold
   devices: done
@@ -68,10 +78,18 @@ rules:
     comment: One device per entry; vehicles are map markers, not devices.
   entity-category: done
   entity-device-class: done
-  entity-disabled-by-default: todo
-  entity-translations: done
-  exception-translations: todo
-  icon-translations: done
+  entity-disabled-by-default:
+    status: done
+    comment: Nothing to disable. Every sensor is a primary value - the total, the nearest vehicle and one count per vehicle type the user ticked or the station holds; the map markers are an option that is off by default.
+  entity-translations:
+    status: done
+    comment: Sensor names from entity.sensor.<key>.name in German, English, French and Italian. A map marker is named after the provider and the station; a free-floating vehicle carries its type code (e-scooter) instead, the same in every language, so its entity id and existing dashboards stay as they are.
+  exception-translations:
+    status: done
+    comment: Every UpdateFailed carries a translation key (exceptions in strings.json).
+  icon-translations:
+    status: done
+    comment: Every sensor icon is in icons.json, next to those of the triggers and conditions. The icon of a map marker follows its vehicle type and stays in code, because the state of a marker is a distance that icons.json cannot key on.
   reconfiguration-flow: done
   repair-issues: done
   stale-devices:
@@ -81,4 +99,6 @@ rules:
   # Platinum
   async-dependency: done
   inject-websession: done
-  strict-typing: todo
+  strict-typing:
+    status: done
+    comment: mypy in strict mode over the whole integration on every push (the Types workflow).

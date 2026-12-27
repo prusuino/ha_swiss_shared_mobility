@@ -159,7 +159,8 @@ class SharedMobilityClient:
                     resp.raise_for_status()
                     data = await resp.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError) as err:
-            raise SharedMobilityError(f"sharedmobility.ch request failed: {err}") from err
+            # A timeout has no text of its own; its type says what happened.
+            raise SharedMobilityError(f"sharedmobility.ch request failed: {str(err) or type(err).__name__}") from err
         except ValueError as err:
             raise SharedMobilityError("sharedmobility.ch returned invalid JSON") from err
         if not isinstance(data, list):

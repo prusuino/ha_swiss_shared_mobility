@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from datetime import timedelta
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -34,11 +35,21 @@ from .issues import IssueReporter
 _LOGGER = logging.getLogger(__name__)
 
 
-def entry_value(entry: ConfigEntry, key: str, default=None):
+def entry_value(entry: ConfigEntry, key: str, default: Any = None) -> Any:
     """Options override data, so the options flow can change settings."""
     if key in entry.options:
         return entry.options[key]
     return entry.data.get(key, default)
+
+
+def _failed(err: SharedMobilityError) -> UpdateFailed:
+    """A failed refresh: the plain message for the log, the key for the translated one."""
+    return UpdateFailed(
+        str(err),
+        translation_domain=DOMAIN,
+        translation_key="refresh_failed",
+        translation_placeholders={"error": str(err)},
+    )
 
 
 @dataclass
@@ -92,7 +103,9 @@ def summarize(offers: list[Offer], categories: list[str], providers: list[str]) 
 class AreaCoordinator(DataUpdateCoordinator[AreaData]):
     """Polls all offers around a location."""
 
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+    config_entry: SharedMobilityConfigEntry
+
+    def __init__(self, hass: HomeAssistant, entry: SharedMobilityConfigEntry) -> None:
         minutes = int(entry_value(entry, CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_MIN))
         super().__init__(
             hass,
@@ -117,7 +130,7 @@ class AreaCoordinator(DataUpdateCoordinator[AreaData]):
             )
         except SharedMobilityError as err:
             self.issues.failure("unreachable", {"host": "sharedmobility.ch"})
-            raise UpdateFailed(str(err)) from err
+            raise _failed(err) from err
         self.issues.clear("unreachable")
         data = summarize(offers, self.categories, list(entry_value(entry, CONF_PROVIDERS, [])))
         data.truncated = self.client.truncated is True
@@ -135,7 +148,9 @@ class AreaCoordinator(DataUpdateCoordinator[AreaData]):
 class StationCoordinator(DataUpdateCoordinator[Offer | None]):
     """Polls one favorite station; None while the station is not reported."""
 
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+    config_entry: SharedMobilityConfigEntry
+
+    def __init__(self, hass: HomeAssistant, entry: SharedMobilityConfigEntry) -> None:
         minutes = int(entry_value(entry, CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_MIN))
         super().__init__(
             hass,
@@ -155,7 +170,7 @@ class StationCoordinator(DataUpdateCoordinator[Offer | None]):
             )
         except SharedMobilityError as err:
             self.issues.failure("unreachable", {"host": "sharedmobility.ch"})
-            raise UpdateFailed(str(err)) from err
+            raise _failed(err) from err
         self.issues.clear("unreachable")
         station_id = entry.data[CONF_STATION_ID]
         offer = next((o for o in offers if o.id == station_id), None)
@@ -193,3 +208,7 @@ class StationCoordinator(DataUpdateCoordinator[Offer | None]):
             self.hass.config_entries.async_update_entry(
                 entry, data={**entry.data, CONF_STATION_CATEGORIES: seen, CONF_STATION_SPLIT: split}
             )
+
+
+# A config entry with its coordinator as runtime data.
+type SharedMobilityConfigEntry = ConfigEntry[AreaCoordinator | StationCoordinator]

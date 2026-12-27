@@ -4,7 +4,6 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfLength
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
@@ -22,10 +21,13 @@ from .const import (
     ENTRY_TYPE_STATION,
     VERSION,
 )
-from .coordinator import AreaCoordinator, StationCoordinator
+from .coordinator import AreaCoordinator, SharedMobilityConfigEntry, StationCoordinator
+
+# Read-only entities fed by the entry's coordinator: nothing to limit.
+PARALLEL_UPDATES = 0
 
 
-def device_info(entry: ConfigEntry) -> DeviceInfo:
+def device_info(entry: SharedMobilityConfigEntry) -> DeviceInfo:
     return DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},
         sw_version=VERSION,
@@ -37,23 +39,26 @@ def device_info(entry: ConfigEntry) -> DeviceInfo:
     )
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
+async def async_setup_entry(
+    hass: HomeAssistant, entry: SharedMobilityConfigEntry, async_add_entities: AddEntitiesCallback
+) -> None:
     coordinator = entry.runtime_data
-    if entry.data.get(CONF_ENTRY_TYPE) == ENTRY_TYPE_STATION:
-        entities: list[SensorEntity] = [StationAvailableSensor(coordinator, entry)]
+    entities: list[SensorEntity]
+    if isinstance(coordinator, StationCoordinator):
+        entities = [StationAvailableSensor(coordinator, entry)]
         if len(coordinator.categories) > 1 and coordinator.split_known:
             entities += [StationCategorySensor(coordinator, entry, c) for c in coordinator.categories]
         _remove_orphans(hass, entry, entities)
         async_add_entities(entities)
         return
-    entities: list[SensorEntity] = [AreaTotalSensor(coordinator, entry), NearestSensor(coordinator, entry)]
+    entities = [AreaTotalSensor(coordinator, entry), NearestSensor(coordinator, entry)]
     entities += [CategorySensor(coordinator, entry, category) for category in coordinator.categories]
     _remove_orphans(hass, entry, entities)
     async_add_entities(entities)
 
 
 @callback
-def _remove_orphans(hass: HomeAssistant, entry: ConfigEntry, entities: list[SensorEntity]) -> None:
+def _remove_orphans(hass: HomeAssistant, entry: SharedMobilityConfigEntry, entities: list[SensorEntity]) -> None:
     """Drop the registry rows of this entry's sensors that are no longer
     created (a vehicle type deselected in the options), so they do not stay
     behind as "restored", unavailable entities."""
@@ -64,11 +69,11 @@ def _remove_orphans(hass: HomeAssistant, entry: ConfigEntry, entities: list[Sens
             registry.async_remove(reg.entity_id)
 
 
-class _Base(CoordinatorEntity, SensorEntity):
+class _Base[_CoordinatorT: AreaCoordinator | StationCoordinator](CoordinatorEntity[_CoordinatorT], SensorEntity):
     _attr_has_entity_name = True
     _attr_attribution = ATTRIBUTION
 
-    def __init__(self, coordinator, entry: ConfigEntry, key: str) -> None:
+    def __init__(self, coordinator: _CoordinatorT, entry: SharedMobilityConfigEntry, key: str) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_device_info = device_info(entry)
@@ -76,11 +81,11 @@ class _Base(CoordinatorEntity, SensorEntity):
         self.entity_id = f"sensor.shared_mobility_{slugify(entry.title)}_{key}"
 
 
-class AreaTotalSensor(_Base):
+class AreaTotalSensor(_Base[AreaCoordinator]):
     _attr_translation_key = "available"
     _attr_state_class = SensorStateClass.MEASUREMENT
 
-    def __init__(self, coordinator: AreaCoordinator, entry: ConfigEntry) -> None:
+    def __init__(self, coordinator: AreaCoordinator, entry: SharedMobilityConfigEntry) -> None:
         super().__init__(coordinator, entry, "available")
         self._radius = entry.data[CONF_RADIUS]
 
@@ -101,10 +106,10 @@ class AreaTotalSensor(_Base):
         }
 
 
-class CategorySensor(_Base):
+class CategorySensor(_Base[AreaCoordinator]):
     _attr_state_class = SensorStateClass.MEASUREMENT
 
-    def __init__(self, coordinator: AreaCoordinator, entry: ConfigEntry, category: str) -> None:
+    def __init__(self, coordinator: AreaCoordinator, entry: SharedMobilityConfigEntry, category: str) -> None:
         super().__init__(coordinator, entry, f"{category}_available")
         self._category = category
         self._attr_translation_key = f"{category}_available"
@@ -124,14 +129,14 @@ class CategorySensor(_Base):
         }
 
 
-class NearestSensor(_Base):
+class NearestSensor(_Base[AreaCoordinator]):
     _attr_translation_key = "nearest"
     _attr_device_class = SensorDeviceClass.DISTANCE
     _attr_native_unit_of_measurement = UnitOfLength.METERS
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 0
 
-    def __init__(self, coordinator: AreaCoordinator, entry: ConfigEntry) -> None:
+    def __init__(self, coordinator: AreaCoordinator, entry: SharedMobilityConfigEntry) -> None:
         super().__init__(coordinator, entry, "nearest")
 
     @property
@@ -145,7 +150,7 @@ class NearestSensor(_Base):
         if not offers:
             return {}
         o = offers[0]
-        attrs = {
+        attrs: dict[str, Any] = {
             "provider": o.provider_name,
             "category": o.categories[0] if len(o.categories) == 1 else o.categories,
             "pickup_type": o.pickup_type,
@@ -157,12 +162,12 @@ class NearestSensor(_Base):
         return attrs
 
 
-class StationAvailableSensor(_Base):
+class StationAvailableSensor(_Base[StationCoordinator]):
     """Vehicles at the station, named after the vehicle type it holds."""
 
     _attr_state_class = SensorStateClass.MEASUREMENT
 
-    def __init__(self, coordinator: StationCoordinator, entry: ConfigEntry) -> None:
+    def __init__(self, coordinator: StationCoordinator, entry: SharedMobilityConfigEntry) -> None:
         super().__init__(coordinator, entry, "available")
         self._station_name = entry.data[CONF_STATION_NAME]
         categories = coordinator.categories
@@ -202,12 +207,12 @@ class StationAvailableSensor(_Base):
         return attrs
 
 
-class StationCategorySensor(_Base):
+class StationCategorySensor(_Base[StationCoordinator]):
     """Vehicles of one category at a station holding several categories."""
 
     _attr_state_class = SensorStateClass.MEASUREMENT
 
-    def __init__(self, coordinator: StationCoordinator, entry: ConfigEntry, category: str) -> None:
+    def __init__(self, coordinator: StationCoordinator, entry: SharedMobilityConfigEntry, category: str) -> None:
         super().__init__(coordinator, entry, f"{category}_available")
         self._category = category
         self._attr_translation_key = f"{category}_available"

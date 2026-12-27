@@ -12,15 +12,23 @@ offers no conditions.
 """
 from __future__ import annotations
 
-import voluptuous as vol
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN, SensorDeviceClass
 from homeassistant.const import CONF_FOR, CONF_OPTIONS, CONF_TARGET, MAJOR_VERSION, MINOR_VERSION
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import config_validation as cv, entity_registry as er
 
+try:  # Home Assistant 2026.10 and newer validate with probatio
+    import probatio as vol
+except ImportError:  # pragma: no cover - older Home Assistant
+    import voluptuous as vol  # type: ignore[no-redef]
+
 from .const import DOMAIN
 from .units import state_in_metres
+
+if TYPE_CHECKING:
+    from homeassistant.helpers.condition import ConditionConfig
 
 CONF_LEVEL = "level"
 CONF_METRES = "metres"
@@ -37,12 +45,12 @@ try:
         EntityConditionBase,
     )
 except ImportError:  # Home Assistant before 2026.11: no conditions
-    CONDITIONS: dict = {}
+    CONDITIONS: dict[str, type[Condition]] = {}
 else:
     COUNT_SPECS = {SENSOR_DOMAIN: DomainSpec()}
     DISTANCE_SPECS = {SENSOR_DOMAIN: DomainSpec(device_class=SensorDeviceClass.DISTANCE)}
 
-    def _schema(option, validator):
+    def _schema(option: vol.Optional, validator: Any) -> vol.Schema:
         return vol.Schema(
             {
                 vol.Required(CONF_TARGET): cv.TARGET_FIELDS,
@@ -80,7 +88,7 @@ else:
         _domain_specs = COUNT_SPECS
         _schema = LEVEL_SCHEMA
 
-        def __init__(self, hass: HomeAssistant, config) -> None:
+        def __init__(self, hass: HomeAssistant, config: ConditionConfig) -> None:
             super().__init__(hass, config)
             self._level = int((config.options or {}).get(CONF_LEVEL) or 1)
 
@@ -97,7 +105,7 @@ else:
         _domain_specs = DISTANCE_SPECS
         _schema = METRES_SCHEMA
 
-        def __init__(self, hass: HomeAssistant, config) -> None:
+        def __init__(self, hass: HomeAssistant, config: ConditionConfig) -> None:
             super().__init__(hass, config)
             self._metres = float((config.options or {}).get(CONF_METRES) or 500)
 
@@ -108,12 +116,12 @@ else:
             distance = state_in_metres(entity_state)
             return distance is not None and distance <= self._metres
 
-    CONDITIONS: dict[str, type[Condition]] = {
+    CONDITIONS = {
         "vehicles_available": _VehiclesAvailable,
         "nearest_vehicle_within": _NearestVehicleWithin,
     }
 
 
-async def async_get_conditions(hass: HomeAssistant) -> dict:
+async def async_get_conditions(hass: HomeAssistant) -> dict[str, type[Condition]]:
     """Return the conditions of this integration."""
     return CONDITIONS

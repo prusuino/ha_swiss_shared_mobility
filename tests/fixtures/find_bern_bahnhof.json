@@ -1,0 +1,110 @@
+[
+ {
+  "geometry": {
+   "x": 7.4377,
+   "y": 46.9495,
+   "spatialReference": {
+    "wkid": 4326
+   }
+  },
+  "attributes": {
+   "provider_id": "mobility",
+   "provider_name": "Mobility",
+   "provider_timezone": "CET",
+   "id": "mobility:70025",
+   "available": true,
+   "pickup_type": "station_based",
+   "station_name": "Bern Bahnhof",
+   "station_status_installed": true,
+   "station_status_renting": true,
+   "station_status_returning": true,
+   "station_status_num_vehicle_available": 12,
+   "station_region_id": "mobility:null",
+   "vehicle_type": [
+    "Car",
+    "Car",
+    "Car",
+    "Car",
+    "Car",
+    "Car",
+    "Car",
+    "E-Car",
+    "E-Car",
+    "E-Car",
+    "E-Car",
+    "E-Car"
+   ]
+  },
+  "featureId": "mobility:70025",
+  "id": "mobility:70025",
+  "layerBodId": "ch.bfe.sharedmobility",
+  "layerName": "Shared Mobility Angebote"
+ },
+ {
+  "geometry": {
+   "x": 7.44627,
+   "y": 46.92867,
+   "spatialReference": {
+    "wkid": 4326
+   }
+  },
+  "attributes": {
+   "provider_id": "mobility",
+   "provider_name": "Mobility",
+   "provider_timezone": "CET",
+   "id": "mobility:71618",
+   "available": true,
+   "pickup_type": "station_based",
+   "station_name": "Wabern Bahnhof",
+   "station_status_installed": true,
+   "station_status_renting": true,
+   "station_status_returning": true,
+   "station_status_num_vehicle_available": 1,
+   "station_region_id": "mobility:null",
+   "vehicle_type": [
+    "Car"
+   ]
+  },
+  "featureId": "mobility:71618",
+  "id": "mobility:71618",
+  "layerBodId": "ch.bfe.sharedmobility",
+  "layerName": "Shared Mobility Angebote"
+ },
+ {
+  "geometry": {
+   "x": 7.4460897,
+   "y": 46.928776,
+   "spatialReference": {
+    "wkid": 4326
+   }
+  },
+  "attributes": {
+   "provider_id": "velospot",
+   "provider_name": "Velospot",
+   "provider_timezone": "Europe/Zurich",
+   "provider_apps_ios_store_uri": "https://apps.apple.com/app/publibike-velospot/id6739938966",
+   "provider_apps_android_store_uri": "https://play.google.com/store/apps/details?id=ch.publibike2.app",
+   "id": "velospot:1968",
+   "available": true,
+   "pickup_type": "station_based",
+   "station_name": "Wabern Bahnhof - Köniz - Bern",
+   "station_address": "Bahnhofstrasse 16",
+   "station_postcode": "3084",
+   "station_status_installed": true,
+   "station_status_renting": true,
+   "station_status_returning": true,
+   "station_status_num_vehicle_available": 4,
+   "station_region_id": "velospot:41",
+   "vehicle_type": [
+    "Bike",
+    "E-Bike",
+    "Bike",
+    "Other"
+   ]
+  },
+  "featureId": "velospot:1968",
+  "id": "velospot:1968",
+  "layerBodId": "ch.bfe.sharedmobility",
+  "layerName": "Shared Mobility Angebote"
+ }
+]

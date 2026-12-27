@@ -192,6 +192,11 @@
       }
     }
   },
+  "exceptions": {
+    "refresh_failed": {
+      "message": "The data could not be refreshed: {error}"
+    }
+  },
   "issues": {
     "unreachable": {
       "title": "Swiss Shared Mobility: service unreachable",

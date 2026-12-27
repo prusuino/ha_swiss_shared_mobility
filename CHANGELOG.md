@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Quality scale: Platinum.** Tests cover more than 95 % of the code, and the whole code is typed and checked by mypy in strict mode on every push. Entities, ids, names, attributes and settings are as before.
+- **The reason why an entry cannot be set up is shown in your language** (German, English, French, Italian).
+- **Fixed: *Reconfigure* with the same station forgot its vehicle types.** If the station happened to be empty at that moment, its sensors per vehicle type were gone until vehicles were back.
+- Fixed: when sharedmobility.ch answered too late, the log entry gave no reason.
+- README: use cases, how the data is updated and the known limitations have chapters of their own.
+
 ## 1.6.5 — 2026-12-22
 
 - **Fixed: the sensors per vehicle type at a station showed 0 although vehicles were there**, when the provider did not say how they split. They are unknown in that case.

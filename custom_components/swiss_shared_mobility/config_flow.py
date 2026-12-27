@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from typing import Any
 
-import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.helpers import entity_registry as er
 from homeassistant.core import callback
@@ -28,6 +27,11 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
     TextSelector,
 )
+
+try:  # Home Assistant 2026.10 and newer validate with probatio
+    import probatio as vol
+except ImportError:  # pragma: no cover - older Home Assistant
+    import voluptuous as vol  # type: ignore[no-redef]
 
 from .api import Offer, SharedMobilityClient, SharedMobilityError
 from .const import (
@@ -56,7 +60,7 @@ from .const import (
     MIN_RADIUS_M,
     MIN_SCAN_INTERVAL_MIN,
 )
-from .coordinator import entry_value
+from .coordinator import AreaCoordinator, entry_value
 
 _CATEGORY_SELECTOR = SelectSelector(
     SelectSelectorConfig(
@@ -98,7 +102,7 @@ class SwissSharedMobilityConfigFlow(ConfigFlow, domain=DOMAIN):
 
     # ------------------------------------------------------------ reconfigure
 
-    async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None):
+    async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Change the entry with the same steps as its setup. The entry
         keeps its id, so its entities keep their ids and history; the
         entities of a station or location that is no longer selected are
@@ -120,7 +124,9 @@ class SwissSharedMobilityConfigFlow(ConfigFlow, domain=DOMAIN):
         if self._entry is None or self.unique_id != self._entry.unique_id:
             self._abort_if_unique_id_configured()
 
-    def _finish(self, *, title: str, data: dict[str, Any], options: dict[str, Any] | None = None):
+    def _finish(
+        self, *, title: str, data: dict[str, Any], options: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Create the entry, or update the one being reconfigured in place."""
         if self._entry is None:
             if options is not None:
@@ -135,6 +141,9 @@ class SwissSharedMobilityConfigFlow(ConfigFlow, domain=DOMAIN):
             registry = er.async_get(self.hass)
             for reg_entry in list(er.async_entries_for_config_entry(registry, entry.entry_id)):
                 registry.async_remove(reg_entry.entity_id)
+        else:
+            # The same station again: keep the vehicle types learned so far.
+            data = {**entry.data, **data}
         # Update, then let the entry's update listener reload it (Home
         # Assistant asks integrations with a listener to do it that way).
         # Where the listener only refreshes, the reload is scheduled here.
@@ -149,7 +158,7 @@ class SwissSharedMobilityConfigFlow(ConfigFlow, domain=DOMAIN):
             self.hass.config_entries.async_schedule_reload(entry.entry_id)
         return self.async_abort(reason="reconfigure_successful")
 
-    def _reconfigured_options(self, entry, options: dict[str, Any] | None) -> dict[str, Any]:
+    def _reconfigured_options(self, entry: ConfigEntry, options: dict[str, Any] | None) -> dict[str, Any]:
         """The user's current options; an area form carries the categories
         and the interval again, so those two follow the form."""
         merged = dict(entry.options)
@@ -299,7 +308,7 @@ class SwissSharedMobilityOptionsFlow(OptionsFlow):
         selected = list(entry_value(entry, CONF_PROVIDERS, []))
         providers: dict[str, str] = {}
         coordinator = getattr(entry, "runtime_data", None)
-        if coordinator is not None and coordinator.data is not None:
+        if isinstance(coordinator, AreaCoordinator) and coordinator.data is not None:
             for offer in coordinator.data.all_offers:
                 providers.setdefault(offer.provider_id, offer.provider_name or offer.provider_id)
         for provider_id in selected:

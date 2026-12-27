@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN, SensorDeviceClass
 from homeassistant.const import MAJOR_VERSION, MINOR_VERSION
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
 
 from .const import DOMAIN
@@ -32,7 +32,7 @@ try:
         make_entity_numerical_state_crossed_threshold_trigger,
     )
 except ImportError:  # Home Assistant before 2026.10: no triggers
-    TRIGGERS: dict = {}
+    TRIGGERS: dict[str, type[Trigger]] = {}
 else:
     COUNT_SPECS = {SENSOR_DOMAIN: DomainSpec()}
     DISTANCE_SPECS = {SENSOR_DOMAIN: DomainSpec(device_class=SensorDeviceClass.DISTANCE)}
@@ -50,29 +50,29 @@ else:
                 kept.add(entity_id)
         return kept
 
-    class _VehicleCountCrossed(make_entity_numerical_state_crossed_threshold_trigger(COUNT_SPECS, None)):
+    class _VehicleCountCrossed(make_entity_numerical_state_crossed_threshold_trigger(COUNT_SPECS, None)):  # type: ignore[misc]
         """The number of available vehicles crosses the configured threshold."""
 
         def entity_filter(self, entities: set[str]) -> set[str]:
             return _own_entities(self._hass, super().entity_filter(entities), distance=False)
 
-    class _NearestVehicleCrossed(make_entity_numerical_state_crossed_threshold_trigger(DISTANCE_SPECS)):
+    class _NearestVehicleCrossed(make_entity_numerical_state_crossed_threshold_trigger(DISTANCE_SPECS)):  # type: ignore[misc]
         """The distance to the nearest vehicle crosses the configured threshold
         (metres). The sensor's state is converted to metres first, so a
         display unit changed to km or ft still compares correctly."""
 
-        def _get_tracked_value(self, state):
+        def _get_tracked_value(self, state: State) -> float | None:
             return state_in_metres(state)
 
         def entity_filter(self, entities: set[str]) -> set[str]:
             return _own_entities(self._hass, super().entity_filter(entities), distance=True)
 
-    TRIGGERS: dict[str, type[Trigger]] = {
+    TRIGGERS = {
         "vehicle_count_crossed_threshold": _VehicleCountCrossed,
         "nearest_vehicle_crossed_distance": _NearestVehicleCrossed,
     }
 
 
-async def async_get_triggers(hass: HomeAssistant) -> dict:
+async def async_get_triggers(hass: HomeAssistant) -> dict[str, type[Trigger]]:
     """Return the triggers of this integration."""
     return TRIGGERS
