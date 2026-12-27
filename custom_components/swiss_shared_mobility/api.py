@@ -143,6 +143,17 @@ def parse_feature(feature: dict[str, Any], lat: float | None = None, lon: float 
     return offer
 
 
+def describe_error(err: BaseException) -> str:
+    """What went wrong with a request, in a few words. Not str(err): aiohttp
+    writes the address of the request into some of its messages, and that
+    holds the place of the area, which has no business in a log."""
+    if isinstance(err, aiohttp.ClientResponseError):
+        return f"HTTP {err.status} {err.message or ''}".rstrip()
+    if isinstance(err, TimeoutError):
+        return "timeout"
+    return str(err) or type(err).__name__
+
+
 class SharedMobilityClient:
     """Thin async wrapper around the two endpoints the integration needs."""
 
@@ -159,8 +170,7 @@ class SharedMobilityClient:
                     resp.raise_for_status()
                     data = await resp.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError) as err:
-            # A timeout has no text of its own; its type says what happened.
-            raise SharedMobilityError(f"sharedmobility.ch request failed: {str(err) or type(err).__name__}") from err
+            raise SharedMobilityError(f"sharedmobility.ch request failed: {describe_error(err)}") from err
         except ValueError as err:
             raise SharedMobilityError("sharedmobility.ch returned invalid JSON") from err
         if not isinstance(data, list):

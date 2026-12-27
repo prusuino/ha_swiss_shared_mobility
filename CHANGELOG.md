@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed: a failed request wrote the coordinates of the area into the log**, and into the message at the entry. aiohttp puts the whole address of a request into some of its messages; now only what went wrong is said. If you have posted a log of an earlier version, look for `Geometry=` in it.
+
 ## 1.6.6 — 2026-12-27
 
 - **Quality scale: Platinum.** Tests cover more than 95 % of the code, and the whole code is typed and checked by mypy in strict mode on every push. Entities, ids, names, attributes and settings are as before.

@@ -65,15 +65,17 @@ async def test_station_search(hass: HomeAssistant, aioclient_mock) -> None:
     [
         ({"status": 503}, "503"),
         ({"exc": aiohttp.ClientError("no route")}, "no route"),
-        ({"exc": TimeoutError()}, "TimeoutError"),  # has no text of its own
+        ({"exc": TimeoutError()}, "timeout"),
+        ({"exc": aiohttp.ConnectionTimeoutError(f"Connection timeout to host {API_BASE}/identify?Geometry={LON},{LAT}")}, "timeout"),
         ({"text": "<html>maintenance</html>"}, "invalid JSON"),
         ({"json": {"error": "x"}}, "unexpected payload"),
     ],
 )
 async def test_failures_say_what_happened(hass: HomeAssistant, aioclient_mock, answer: dict, message: str) -> None:
     aioclient_mock.get(f"{API_BASE}/identify", **answer)
-    with pytest.raises(SharedMobilityError, match=message):
+    with pytest.raises(SharedMobilityError, match=message) as failed:
         await SharedMobilityClient(async_get_clientsession(hass)).async_identify(LAT, LON, 500)
+    assert str(LAT) not in str(failed.value)  # the place stays out of the log
 
 
 async def test_an_unusable_feature_does_not_fail_the_refresh(hass: HomeAssistant, aioclient_mock) -> None:
