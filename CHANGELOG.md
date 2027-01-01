@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.8 — 2027-01-01
+
+- Fixed: one station or vehicle in an unexpected form made the whole update fail. Such an entry is now passed over.
+
 ## 1.6.7 — 2026-12-27
 
 - **Fixed: a failed request wrote the coordinates of the area into the log**, and into the message at the entry. aiohttp puts the whole address of a request into some of its messages; now only what went wrong is said. If you have posted a log of an earlier version, look for `Geometry=` in it.

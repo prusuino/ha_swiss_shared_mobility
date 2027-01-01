@@ -91,3 +91,36 @@ def test_a_vehicle_type_as_plain_text_or_missing() -> None:
     assert parse_feature(plain).categories == ["e_bike"]
     missing = {**feature, "attributes": {**feature["attributes"], "vehicle_type": None}}
     assert parse_feature(missing).categories == ["other"]
+
+
+ODD_FEATURES = [
+    None,
+    "a string where a feature belongs",
+    42,
+    ["a", "list"],
+    {"id": "x", "attributes": "text", "geometry": {"x": LON, "y": LAT}},
+    {"id": "x", "attributes": ["a", "list"], "geometry": {"x": LON, "y": LAT}},
+    {"id": "x", "attributes": {"id": "odd", "vehicle_type": 7}, "geometry": {"x": LON, "y": LAT}},
+    {"id": "x", "attributes": {"id": "odd", "vehicle_type": [{"type": "Car"}]}, "geometry": {"x": LON, "y": LAT}},
+    {"id": "x", "attributes": {"id": "odd"}, "geometry": "8.54,47.37"},
+    {"id": "x", "attributes": {"id": "odd"}, "geometry": [LON, LAT]},
+]
+
+
+@pytest.mark.parametrize("odd", ODD_FEATURES, ids=[f"odd{index}" for index in range(len(ODD_FEATURES))])
+def test_an_odd_feature_is_not_an_offer(odd) -> None:
+    assert parse_feature(odd) is None
+    assert parse_feature(odd, LAT, LON) is None
+
+
+async def test_odd_features_do_not_fail_the_area_search(hass: HomeAssistant, aioclient_mock) -> None:
+    features = _fixture("identify_zurich_hb.json")
+    aioclient_mock.get(f"{API_BASE}/identify", json=[*ODD_FEATURES, *features])
+    offers = await SharedMobilityClient(async_get_clientsession(hass)).async_identify(LAT, LON, 1000, max_pages=1)
+    assert len(offers) == len(features)
+
+
+async def test_odd_features_do_not_fail_the_station_search(hass: HomeAssistant, aioclient_mock) -> None:
+    aioclient_mock.get(f"{API_BASE}/find", json=[*ODD_FEATURES, *_fixture("find_bern_bahnhof.json")])
+    stations = await SharedMobilityClient(async_get_clientsession(hass)).async_find_stations("Bern Bahnhof")
+    assert len(stations) == 3

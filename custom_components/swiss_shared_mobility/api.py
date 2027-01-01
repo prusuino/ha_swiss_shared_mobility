@@ -75,8 +75,20 @@ def distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * r * math.asin(math.sqrt(a))
 
 
-def parse_feature(feature: dict[str, Any], lat: float | None = None, lon: float | None = None) -> Offer | None:
-    """Turn one API feature into an Offer; None if it is not usable."""
+def parse_feature(feature: Any, lat: float | None = None, lon: float | None = None) -> Offer | None:
+    """Turn one API feature into an Offer; None if it is not usable.
+
+    A feature of an unexpected shape (null, attributes that are no object, a
+    vehicle type that is no text) is not usable either: it is skipped and
+    never fails the whole answer.
+    """
+    try:
+        return _parse_feature(feature, lat, lon)
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return None
+
+
+def _parse_feature(feature: dict[str, Any], lat: float | None, lon: float | None) -> Offer | None:
     attrs = feature.get("attributes") or {}
     geom = feature.get("geometry") or {}
     try:
@@ -115,6 +127,7 @@ def parse_feature(feature: dict[str, Any], lat: float | None = None, lon: float 
     else:
         by_category = {}
 
+    station_name = attrs.get("station_name")
     offer = Offer(
         id=str(attrs.get("id") or feature.get("id") or ""),
         provider_id=str(attrs.get("provider_id") or ""),
@@ -125,7 +138,7 @@ def parse_feature(feature: dict[str, Any], lat: float | None = None, lon: float 
         categories=categories,
         count=count,
         by_category=by_category,
-        station_name=attrs.get("station_name"),
+        station_name=station_name if isinstance(station_name, str) else None,
         extra={
             k: attrs[k]
             for k in (
